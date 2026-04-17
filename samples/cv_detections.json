@@ -1,0 +1,107 @@
+[
+  {
+    "plant_type": "Cà chua",
+    "disease_name": "Mốc sương",
+    "confidence": 0.94,
+    "severity": "moderate",
+    "additional_detail": "Vết bệnh màu nâu sẫm, thấm nước ở lá phía dưới; lớp mốc trắng xuất hiện ở mặt dưới lá khi độ ẩm cao."
+  },
+  {
+    "plant_type": "Cà chua",
+    "disease_name": "Đốm nâu sớm",
+    "confidence": 0.88,
+    "severity": "mild",
+    "additional_detail": "Đốm nâu nhỏ có vòng đồng tâm (dạng bia bắn) trên lá già phía dưới; viền vàng bao quanh đốm bệnh."
+  },
+  {
+    "plant_type": "Cà chua",
+    "disease_name": "Virus khảm lá",
+    "confidence": 0.85,
+    "severity": "severe",
+    "additional_detail": "Lá có hoa văn khảm xanh đậm xen xanh nhạt; lá bị xoắn và biến dạng; cây còi cọc, chậm phát triển."
+  },
+  {
+    "plant_type": "Khoai tây",
+    "disease_name": "Mốc sương",
+    "confidence": 0.91,
+    "severity": "severe",
+    "additional_detail": "Vết bệnh nâu đen lan nhanh trên lá và thân; bào tử trắng mọc ở rìa vết bệnh; củ bắt đầu thối."
+  },
+  {
+    "plant_type": "Lúa",
+    "disease_name": "Đạo ôn",
+    "confidence": 0.96,
+    "severity": "severe",
+    "additional_detail": "Vết bệnh hình thoi màu xám ở giữa, viền nâu trên lá; cổ bông bị thối đen, bông bị gãy rụng."
+  },
+  {
+    "plant_type": "Lúa",
+    "disease_name": "Bạc lá",
+    "confidence": 0.87,
+    "severity": "moderate",
+    "additional_detail": "Vết bệnh vàng, thấm nước chạy dọc mép lá từ chóp xuống; lá khô héo dần từ đầu xuống."
+  },
+  {
+    "plant_type": "Ngô",
+    "disease_name": "Đốm lá xám",
+    "confidence": 0.83,
+    "severity": "moderate",
+    "additional_detail": "Vết bệnh hình chữ nhật màu xám đến nâu nhạt chạy song song với gân lá; vết bệnh lan rộng khi trời ẩm."
+  },
+  {
+    "plant_type": "Ngô",
+    "disease_name": "Than đen",
+    "confidence": 0.92,
+    "severity": "moderate",
+    "additional_detail": "Bướu trắng bạc lớn trên bắp và cờ hoa; bướu vỡ ra phát tán bột đen."
+  },
+  {
+    "plant_type": "Lúa mì",
+    "disease_name": "Gỉ sắt thân",
+    "confidence": 0.89,
+    "severity": "severe",
+    "additional_detail": "Mụn bào tử màu nâu đỏ dài trên thân và bẹ lá; vỡ ra phát tán bột màu gỉ sắt; nguy cơ đổ ngã cao."
+  },
+  {
+    "plant_type": "Lúa mì",
+    "disease_name": "Phấn trắng",
+    "confidence": 0.84,
+    "severity": "mild",
+    "additional_detail": "Lớp phấn trắng bao phủ mặt trên lá và bẹ lá; mô lá bên dưới chuyển vàng."
+  },
+  {
+    "plant_type": "Táo",
+    "disease_name": "Ghẻ táo",
+    "confidence": 0.90,
+    "severity": "moderate",
+    "additional_detail": "Vết bệnh nhung mịn màu xanh ô liu đến đen trên lá và quả; quả rụng sớm; lá biến dạng."
+  },
+  {
+    "plant_type": "Nho",
+    "disease_name": "Mốc xám",
+    "confidence": 0.93,
+    "severity": "severe",
+    "additional_detail": "Lớp mốc xám dày đặc phủ chùm quả; thối nhanh lan từ chùm này sang chùm khác; vỏ quả bị nứt."
+  },
+  {
+    "plant_type": "Nho",
+    "disease_name": "Sương mai",
+    "confidence": 0.88,
+    "severity": "moderate",
+    "additional_detail": "Vết dầu vàng trên mặt trên lá; lớp bào tử trắng bông xuất hiện ở mặt dưới lá."
+  },
+  {
+    "plant_type": "Cam quýt",
+    "disease_name": "Greening (Vàng lá gân xanh)",
+    "confidence": 0.95,
+    "severity": "severe",
+    "additional_detail": "Lá vàng loang lổ không đều; quả nhỏ, méo, vị đắng, không chín đều; cành khô chết từng mảng."
+  },
+  {
+    "plant_type": "Cam quýt",
+    "disease_name": "Loét cam",
+    "confidence": 0.86,
+    "severity": "moderate",
+    "additional_detail": "Vết sần sùi màu nâu, viền thấm nước và quầng vàng trên lá, quả và cành non."
+  }
+]

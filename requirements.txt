@@ -1,0 +1,21 @@
+# ── LLM providers ────────────────────────────────────────────────────────────
+anthropic>=0.28.0
+openai>=1.0.0
+google-generativeai>=0.7.0
+
+# ── RAG / Embeddings ─────────────────────────────────────────────────────────
+sentence-transformers>=2.7.0
+chromadb>=0.5.0
+pypdf>=4.0.0
+langchain-text-splitters>=0.3.0
+
+# ── Graph RAG ────────────────────────────────────────────────────────────────
+neo4j>=5.14.0            # Official Neo4j Python driver (Bolt protocol)
+networkx>=3.3            # In-memory graph for community detection
+python-louvain>=0.16     # Louvain community detection (pure Python)
+                         # Install: pip install python-louvain
+                         # Note: the import name is `community`, not `python-louvain`
+
+# ── Utilities ────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+rich>=13.0.0

@@ -1,0 +1,161 @@
+PLANT DISEASE KNOWLEDGE BASE
+=============================
+
+--- TOMATO LATE BLIGHT ---
+Disease: Late Blight
+Pathogen: Phytophthora infestans (oomycete, not a true fungus)
+Plants affected: Tomato, Potato
+
+Symptoms:
+- Dark brown, water-soaked lesions on leaves, starting at the edges.
+- White, downy mould on the underside of leaves in humid conditions.
+- Brown-black lesions on stems and fruit.
+- Rapid collapse of the whole plant in wet weather.
+
+Causes:
+- Cool temperatures (10–25°C) combined with high humidity (>90%).
+- Spreads via airborne spores (sporangia); can travel several kilometres.
+- Infected seed potatoes or volunteer plants serve as primary inoculum.
+
+Treatment:
+- Remove and destroy infected plant material immediately (do not compost).
+- Apply copper-based fungicides (e.g., Bordeaux mixture) or mancozeb at first sign.
+- Systemic fungicides (metalaxyl, cymoxanil) for active infections.
+- Ensure good air circulation by pruning dense foliage.
+
+Prevention:
+- Use certified disease-free seeds and resistant varieties (e.g., 'Defiant', 'Mountain Magic').
+- Avoid overhead irrigation; water at the base of plants.
+- Rotate crops — do not plant tomatoes or potatoes in the same spot for at least 3 years.
+- Apply preventive copper sprays before wet, cool weather forecasts.
+
+
+--- TOMATO EARLY BLIGHT ---
+Disease: Early Blight
+Pathogen: Alternaria solani (fungus)
+Plants affected: Tomato, Potato
+
+Symptoms:
+- Small, dark brown spots with concentric rings (target-board pattern) on older, lower leaves.
+- Yellow halo surrounding the spots.
+- Lesions on stems and fruit near the calyx.
+- Defoliation of lower leaves in severe cases.
+
+Causes:
+- Warm temperatures (24–29°C) and prolonged leaf wetness.
+- Spreads via rain splash and wind; survives in infected plant debris.
+
+Treatment:
+- Remove infected leaves and dispose of them away from the garden.
+- Apply chlorothalonil, mancozeb, or copper fungicides every 7–14 days.
+- Potassium bicarbonate sprays for organic management.
+
+Prevention:
+- Mulch around plants to prevent soil splash onto leaves.
+- Avoid wetting foliage when irrigating.
+- Use resistant varieties (e.g., 'Jasper').
+- Maintain plant health with balanced fertilisation (avoid excess nitrogen).
+
+
+--- POWDERY MILDEW (GENERAL) ---
+Disease: Powdery Mildew
+Pathogens: Various Erysiphales species (obligate fungal parasites)
+Plants affected: Wide host range — cucurbits, roses, grapes, cereals, squash
+
+Symptoms:
+- White to grey powdery coating on leaf surfaces, stems, and buds.
+- Affected leaves may distort, yellow, and die prematurely.
+- Unlike most fungal diseases, thrives in DRY conditions with moderate humidity.
+
+Causes:
+- Warm days (20–27°C) and cool nights.
+- Shaded, overcrowded plants with poor airflow.
+- High nitrogen levels (promotes succulent growth susceptible to infection).
+
+Treatment:
+- Neem oil, sulfur-based sprays, or potassium bicarbonate for organic options.
+- Systemic fungicides: trifloxystrobin (strobilurins) or tebuconazole (triazoles).
+- Prune away heavily infected parts.
+
+Prevention:
+- Plant in full sun with adequate spacing.
+- Choose mildew-resistant varieties.
+- Avoid excessive nitrogen fertilisation.
+
+
+--- RICE BLAST ---
+Disease: Rice Blast
+Pathogen: Magnaporthe oryzae (fungus)
+Plants affected: Rice
+
+Symptoms:
+- Diamond-shaped lesions with grey centres and brown borders on leaves.
+- "Rotten neck" — the neck of the panicle turns grey and the head falls over.
+- Severely infected plants show widespread browning and crop loss.
+
+Causes:
+- Temperatures 20–28°C, high humidity, and heavy dew.
+- Excess nitrogen fertilisation makes plants highly susceptible.
+- Spreads rapidly in rainy seasons.
+
+Treatment:
+- Apply tricyclazole or isoprothiolane fungicides at tillering and panicle initiation stages.
+- Drain fields temporarily to reduce humidity.
+
+Prevention:
+- Use blast-resistant varieties.
+- Apply silicon fertilisers — silicon strengthens cell walls.
+- Avoid excessive nitrogen; split applications reduce susceptibility.
+- Keep field bunds clean of volunteer rice and grass hosts.
+
+
+--- CITRUS GREENING (HUANGLONGBING) ---
+Disease: Citrus Greening / Huanglongbing (HLB)
+Pathogen: Candidatus Liberibacter asiaticus (bacteria)
+Vector: Asian citrus psyllid (Diaphorina citri)
+Plants affected: All citrus species
+
+Symptoms:
+- Asymmetric (blotchy) yellowing of leaves (not uniform like nutrient deficiency).
+- Misshapen, bitter, and small fruit that stay green even when ripe.
+- Premature fruit drop.
+- Tree decline and eventual death over several years.
+
+Causes:
+- Spread exclusively by infected Asian citrus psyllid insects.
+- No cure currently exists once a tree is infected.
+
+Treatment:
+- No effective cure. Infected trees should be removed and destroyed.
+- Manage psyllid populations with imidacloprid or abamectin insecticides.
+
+Prevention:
+- Use certified psyllid-free planting material.
+- Monitor orchards regularly for psyllid and early HLB symptoms.
+- Apply insecticides targeting psyllid nymphs on new flushes.
+- Quarantine measures to prevent movement of infected plant material.
+
+
+--- WHEAT RUST (STEM RUST) ---
+Disease: Stem Rust (Black Rust)
+Pathogen: Puccinia graminis f. sp. tritici (fungus)
+Plants affected: Wheat, Barley, other cereals
+
+Symptoms:
+- Reddish-brown, brick-coloured pustules (uredia) on stems and leaf sheaths.
+- Pustules rupture to release powdery masses of spores.
+- Infected tissue turns black (telia) late in the season.
+- Severe infection causes lodging and shrivelled grain.
+
+Causes:
+- Warm temperatures (18–30°C) and moisture (dew, rain).
+- Wind dispersal of spores over long distances.
+
+Treatment:
+- Triazole fungicides (propiconazole, tebuconazole) applied early.
+- Strobilurin + triazole mixtures for broad-spectrum control.
+
+Prevention:
+- Grow resistant varieties (major control strategy).
+- Early planting to avoid peak rust season.
+- Eradicate barberry (Berberis spp.) — the alternate host of Puccinia graminis.

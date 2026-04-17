@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(conda run *)",
+      "WebFetch(domain:www.frontiersin.org)"
+    ]
+  }
+}
