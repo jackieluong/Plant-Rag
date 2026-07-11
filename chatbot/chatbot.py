@@ -107,8 +107,8 @@ class PlantDiseaseRAGChatbot:
         """
         if disease_context:
             if self._graph_enabled:
-                return self._detection_turn_graph(disease_context)
-            return self._detection_turn(disease_context)
+                return self._detection_turn_graph(disease_context, user_query)
+            return self._detection_turn(disease_context, user_query)
         return self._chat_turn(user_query)
 
     def switch_llm(self, provider: str) -> None:
@@ -128,7 +128,7 @@ class PlantDiseaseRAGChatbot:
     # Detection turn — GraphRAG path
     # ------------------------------------------------------------------
 
-    def _detection_turn_graph(self, detection: Dict) -> Dict:
+    def _detection_turn_graph(self, detection: Dict, user_query: str = "") -> Dict:
         """
         GraphRAG detection turn.
 
@@ -155,6 +155,7 @@ class PlantDiseaseRAGChatbot:
             detection=detection,
             retrieved_chunks=retrieved,
             graph_context=graph_ctx,
+            user_query=user_query,
         )
 
         answer  = self._run_llm(message, mode="detection_graph")
@@ -172,7 +173,7 @@ class PlantDiseaseRAGChatbot:
     # Detection turn — dense-only path  (unchanged behaviour)
     # ------------------------------------------------------------------
 
-    def _detection_turn(self, detection: Dict) -> Dict:
+    def _detection_turn(self, detection: Dict, user_query: str = "") -> Dict:
         """
         Dense-vector detection turn.
 
@@ -190,6 +191,7 @@ class PlantDiseaseRAGChatbot:
         message = build_detection_message(
             detection=detection,
             retrieved_chunks=retrieved,
+            user_query=user_query,
         )
         answer  = self._run_llm(message, mode="detection")
         sources = list({c["filename"] for c in retrieved if c["filename"]})

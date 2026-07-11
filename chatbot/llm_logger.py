@@ -52,14 +52,22 @@ class LLMLogger:
 
         # Avoid adding duplicate handlers if instantiated more than once
         if not self._logger.handlers:
-            handler = TimedRotatingFileHandler(
+            fmt = logging.Formatter("%(message)s")
+
+            # File handler — full payload rotated daily
+            file_handler = TimedRotatingFileHandler(
                 filename=LOG_FILE,
-                when="midnight",      # rotate at midnight
-                backupCount=7,        # keep last 7 days
+                when="midnight",
+                backupCount=7,
                 encoding="utf-8",
             )
-            handler.setFormatter(logging.Formatter("%(message)s"))
-            self._logger.addHandler(handler)
+            file_handler.setFormatter(fmt)
+            self._logger.addHandler(file_handler)
+
+            # Stream handler — same output goes to stdout → Docker logs
+            stream_handler = logging.StreamHandler()
+            stream_handler.setFormatter(fmt)
+            self._logger.addHandler(stream_handler)
 
     # ------------------------------------------------------------------
     # Public methods

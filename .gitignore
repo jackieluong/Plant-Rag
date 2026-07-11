@@ -67,3 +67,5 @@ Thumbs.db
 neo4j_data/
 neo4j_logs/
 chroma_data/
+
+.claude/

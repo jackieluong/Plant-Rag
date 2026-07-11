@@ -135,10 +135,11 @@ class CommunityDetector:
             n = max(partition.values()) + 1
             print(f"[CommunityDetector] Louvain found {n} communities.")
             return partition
-        except ImportError:
+        except ImportError as exc:
             print(
-                "[CommunityDetector] python-louvain not installed — "
-                "using connected components as communities."
+                f"[CommunityDetector] python-louvain not installed ({exc}) — "
+                "falling back to connected components. "
+                "Run: pip install python-louvain"
             )
             partition: Dict[str, int] = {}
             for comm_id, component in enumerate(nx.connected_components(G)):
@@ -163,6 +164,7 @@ class CommunityDetector:
                 system_prompt=_SUMMARY_SYSTEM,
             )
         except Exception as exc:
+            print(f"[CommunityDetector] LLM summary failed for community {members}: {exc}")
             return f"A group of {len(members)} related plant disease entities."
 
     def _store(

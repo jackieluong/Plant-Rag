@@ -11,7 +11,7 @@ load_dotenv()
 LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "anthropic")
 
 # Shared generation settings (used by all providers)
-MAX_TOKENS:  int   = 1024
+MAX_TOKENS:  int   = int(os.getenv("MAX_TOKENS", "4096"))
 TEMPERATURE: float = 0.7
 
 # --- Anthropic (Claude) ---
@@ -77,6 +77,14 @@ NEO4J_PASSWORD: str = os.getenv("NEO4J_PASSWORD", "plant-disease")
 # Swap to PostgreSQL by changing DETECTION_DB_BACKEND (future).
 DETECTION_DB_PATH:    str = os.getenv("DETECTION_DB_PATH", "detection_history.db")
 DETECTION_DB_BACKEND: str = os.getenv("DETECTION_DB_BACKEND", "sqlite")
+
+# ---------------------------------------------------------------------------
+# API Server
+# ---------------------------------------------------------------------------
+MODEL_SERVICE_URL:     str = os.getenv("MODEL_SERVICE_URL",     "http://localhost:8001")
+MODEL_SERVICE_TIMEOUT: int = int(os.getenv("MODEL_SERVICE_TIMEOUT", "30"))
+API_PORT:              int = int(os.getenv("API_PORT",              "8080"))
+SESSION_TTL_MINUTES:   int = int(os.getenv("SESSION_TTL_MINUTES",   "30"))
 
 # ---------------------------------------------------------------------------
 # Debug / Logging

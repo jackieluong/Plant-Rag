@@ -1,5 +1,23 @@
 services:
 
+  # ── Model Service  (YOLO plant disease inference) ────────────────────────
+  model-service:
+    image: thuanngza2203/model-service
+    container_name: plant_disease_model_service
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./models/yolo:/models/yolo:ro
+    environment:
+      YOLO_CONFIG_DIR: /tmp/Ultralytics
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
   # ── ChromaDB  (vector store) ──────────────────────────────────────────────
   chromadb:
     image: chromadb/chroma:latest
@@ -12,12 +30,6 @@ services:
       IS_PERSISTENT: "TRUE"
       ANONYMIZED_TELEMETRY: "FALSE"
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v1/heartbeat || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
 
   # ── Neo4j  (knowledge graph + browser UI) ────────────────────────────────
   # Browser UI:  http://localhost:7474
@@ -46,6 +58,52 @@ services:
       timeout: 10s
       retries: 10
       start_period: 30s
+
+  # ── RAG API Server  (FastAPI — full pipeline) ─────────────────────────────
+  rag-api:
+    build: .
+    container_name: plant_disease_rag_api
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      - ./data:/app/data:ro
+      - ./chroma_db:/app/chroma_db
+    env_file:
+      - .env
+    environment:
+      # Docker-internal service URLs — always override .env values
+      MODEL_SERVICE_URL: http://model-service:8000
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      CHROMA_USE_SERVER: "true"
+      NEO4J_URI: bolt://neo4j:7687
+    depends_on:
+      model-service:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+      neo4j:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/health')\" || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ── Frontend  (React + Vite dev server) ──────────────────────────────────
+  # UI: http://localhost:5173
+  # VITE_RAG_API_URL must be reachable from the browser (host machine),
+  # so we use localhost:8080 — not the internal Docker service name.
+  frontend:
+    build: ./plant-disease-diagnosis-llm/frontend
+    container_name: plant_disease_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_RAG_API_URL: http://localhost:8080
+    restart: unless-stopped
 
 volumes:
   chroma_data:

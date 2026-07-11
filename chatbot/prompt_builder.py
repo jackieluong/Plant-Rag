@@ -53,6 +53,7 @@ Guidelines:
 def build_detection_message(
     detection: Dict,
     retrieved_chunks: List[Dict],
+    user_query: str = "",
 ) -> str:
     """
     Build the LLM message for an automatic detection event.
@@ -110,6 +111,9 @@ def build_detection_message(
         "Cite the source document for each section where applicable."
     )
 
+    if user_query:
+        parts.append(f"### User Question\n{user_query}")
+
     return "\n\n".join(parts)
 
 
@@ -121,6 +125,7 @@ def build_detection_message_with_graph(
     detection:       Dict,
     retrieved_chunks: List[Dict],
     graph_context:   "GraphContext",
+    user_query:      str = "",
 ) -> str:
     """
     Build the detection-mode prompt augmented with structured graph facts.
@@ -140,7 +145,7 @@ def build_detection_message_with_graph(
         If graph_context.is_empty(), falls back to plain build_detection_message().
     """
     if graph_context.is_empty():
-        return build_detection_message(detection, retrieved_chunks)
+        return build_detection_message(detection, retrieved_chunks, user_query)
 
     confidence_pct = round(detection.get("confidence", 0) * 100, 1)
     plant          = detection.get("plant_type",    "Unknown plant")
@@ -190,6 +195,9 @@ def build_detection_message_with_graph(
         "   Conditions requiring a professional agronomist.\n\n"
         "Cite the source (graph or document filename) for each section."
     )
+
+    if user_query:
+        parts.append(f"### User Question\n{user_query}")
 
     return "\n\n".join(parts)
 

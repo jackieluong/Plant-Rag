@@ -1,0 +1,78 @@
+\subsection{RAG}
+
+Khối RAG (Retrieval-Augmented Generation) là thành phần trung tâm trong
+hệ thống hỏi đáp về bệnh cây trồng, có nhiệm vụ truy xuất ngữ cảnh phù
+hợp với câu truy vấn và cung cấp cho mô hình ngôn ngữ lớn (LLM) để sinh
+câu trả lời. Hệ thống áp dụng kiến trúc \textbf{GraphRAG} --- biến thể
+của RAG kết hợp giữa cơ sở dữ liệu vector và đồ thị tri thức --- nhằm
+hỗ trợ đồng thời hai loại truy vấn: truy vấn theo ngữ nghĩa văn bản và
+truy vấn theo quan hệ giữa các thực thể.
+
+\subsubsection{Luồng xử lý truy vấn}
+
+Khi nhận được một câu truy vấn từ người dùng hoặc một kết quả phát hiện
+bệnh từ module thị giác máy tính, khối RAG xử lý theo các bước tuần tự
+như mô tả ở Hình~\ref{fig:local_query_pipeline}.
+
+\begin{enumerate}
+    \item \textbf{Phân tích câu truy vấn.}
+    Đầu vào có thể là một câu hỏi tự do (ví dụ ``cách phòng trị bệnh đạo
+    ôn?'') hoặc một dictionary chứa kết quả phát hiện từ mô hình thị giác
+    gồm tên cây trồng và tên bệnh. Hệ thống bóc tách các trường này làm
+    điểm khởi đầu cho hai luồng truy xuất song song.
+
+    \item \textbf{Truy xuất song song trên hai cơ sở dữ liệu.}
+    Sau khi phân tích, câu truy vấn được chia thành hai nhánh chạy song
+    song nhằm khai thác triệt để cả hai loại tri thức trong hệ thống.
+    \begin{itemize}
+        \item \textit{Luồng A --- Truy xuất ngữ nghĩa (Vector Retrieval).}
+        Câu truy vấn được mã hóa thành vector embedding bằng một mô hình
+        embedding đa ngôn ngữ (hỗ trợ tiếng Việt). Vector này được so khớp
+        với toàn bộ chunk văn bản trong cơ sở dữ liệu vector qua độ tương
+        đồng cosine, trả về top-$k$ chunk có nội dung gần nhất với câu hỏi.
+        Luồng này phù hợp với các câu hỏi factual cần văn bản chi tiết.
+
+        \item \textit{Luồng B --- Truy xuất theo cấu trúc (Graph Retrieval).}
+        Từ tên bệnh đã bóc tách ở bước trước, hệ thống định vị node bệnh
+        tương ứng trong đồ thị tri thức (anchor node). Từ anchor node, hệ
+        thống duyệt các quan hệ trong đồ thị để thu thập ngữ cảnh có cấu
+        trúc gồm: các tác nhân gây bệnh, các phương pháp điều trị, các
+        triệu chứng, các bệnh khác cùng cộng đồng (community) và tóm tắt
+        của cộng đồng đó. Luồng này phù hợp với các câu hỏi mang tính
+        quan hệ, đa thực thể.
+    \end{itemize}
+
+    \item \textbf{Gộp ngữ cảnh (Assemble Context).}
+    Đầu ra của hai luồng trên được gộp thành một khối ngữ cảnh thống nhất:
+    \begin{itemize}
+        \item Các sự kiện có cấu trúc từ đồ thị (danh sách tác nhân, thuốc
+              điều trị, triệu chứng, bệnh liên quan).
+        \item Đoạn tóm tắt cộng đồng đã được pre-computed ở giai đoạn xây
+              dựng đồ thị.
+        \item Các đoạn văn bản chi tiết từ cơ sở dữ liệu vector.
+    \end{itemize}
+    Cơ chế gộp này giúp tận dụng đồng thời độ chính xác chi tiết của văn
+    bản gốc và khả năng suy luận quan hệ của đồ thị tri thức.
+
+    \item \textbf{Xây dựng prompt cho LLM.}
+    Ngữ cảnh được nhúng vào template prompt chuẩn gồm ba thành phần:
+    (i) system instruction yêu cầu LLM trả lời bằng ngôn ngữ của người
+    dùng, (ii) khối ngữ cảnh đã gộp ở bước trước, và (iii) câu hỏi gốc
+    của người dùng.
+
+    \item \textbf{Sinh câu trả lời.}
+    Prompt hoàn chỉnh được gửi tới LLM để sinh câu trả lời cuối cùng. LLM
+    dựa hoàn toàn vào ngữ cảnh được cung cấp, hạn chế tối đa hiện tượng
+    hallucination và cho phép truy vết nguồn thông tin.
+\end{enumerate}
+
+\subsubsection{Vai trò bổ sung của hai cơ sở dữ liệu}
+
+Cơ sở dữ liệu vector và đồ thị tri thức không thay thế lẫn nhau mà bổ
+sung cho nhau. Cơ sở dữ liệu vector lưu giữ chi tiết văn bản gốc và xử
+lý tốt các câu hỏi factual mở (``triệu chứng của bệnh đốm đen trên lá
+trông như thế nào?''). Đồ thị tri thức biểu diễn cấu trúc tri thức và
+xử lý tốt các câu hỏi quan hệ, đa thực thể (``những bệnh nào dùng chung
+thuốc điều trị với đạo ôn?''). Khi kết hợp, hệ thống vừa giữ được độ
+chính xác chi tiết, vừa có khả năng suy luận trên quan hệ --- điều mà
+RAG truyền thống chỉ dùng vector không thể đáp ứng.

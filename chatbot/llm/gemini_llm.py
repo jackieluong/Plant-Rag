@@ -15,7 +15,7 @@ Key differences from Anthropic / OpenAI:
     immutable after construction; this is cheap (no network call on init).
 """
 
-from typing import List, Dict
+from typing import List, Dict, Optional
 import google.generativeai as genai
 
 from chatbot.llm.base import BaseLLM
@@ -41,6 +41,7 @@ class GeminiLLM(BaseLLM):
         self,
         messages: List[Dict[str, str]],
         system_prompt: str = "",
+        max_tokens: Optional[int] = None,
     ) -> str:
         # Gemini role names: "user" stays "user"; "assistant" maps to "model"
         contents = [
@@ -55,14 +56,26 @@ class GeminiLLM(BaseLLM):
             model_name=self._model_name,
             system_instruction=system_prompt or None,
             generation_config=genai.GenerationConfig(
-                max_output_tokens=MAX_TOKENS,
+                max_output_tokens=max_tokens or MAX_TOKENS,
                 temperature=TEMPERATURE,
             ),
         )
 
         try:
             response = model.generate_content(contents)
+            # Log non-STOP finish reasons so truncation is visible in output
+            candidate = response.candidates[0] if response.candidates else None
+            if candidate and str(candidate.finish_reason) not in ("FinishReason.STOP", "1", "STOP"):
+                print(f"\n[GeminiLLM] finish_reason={candidate.finish_reason}", flush=True)
             return response.text
+        except ValueError as exc:
+            # Raised when finish_reason is RECITATION/SAFETY and text is blocked.
+            candidate = response.candidates[0] if response.candidates else None
+            finish_reason = candidate.finish_reason if candidate else "unknown"
+            print(f"[GeminiLLM] Response blocked (finish_reason={finish_reason}): {exc} — returning partial text.")
+            if candidate and candidate.content and candidate.content.parts:
+                return "".join(p.text for p in candidate.content.parts if hasattr(p, "text"))
+            return ""
         except Exception as exc:
             err = str(exc)
             if "RESOURCE_EXHAUSTED" in err or "429" in err:

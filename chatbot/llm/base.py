@@ -27,7 +27,7 @@ That's it — the chatbot, memory, and RAG code stay untouched.
 """
 
 from abc import ABC, abstractmethod
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 
 class BaseLLM(ABC):
@@ -38,6 +38,7 @@ class BaseLLM(ABC):
         self,
         messages: List[Dict[str, str]],
         system_prompt: str = "",
+        max_tokens: Optional[int] = None,
     ) -> str:
         """
         Generate the next assistant message.

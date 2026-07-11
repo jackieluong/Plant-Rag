@@ -15,10 +15,13 @@ Failure modes are handled explicitly:
 Never raises — callers can always proceed without graph context.
 """
 
+import logging
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 from graph.neo4j_client import Neo4jClient
+
+log = logging.getLogger("rag_api.graph")
 
 
 # ---------------------------------------------------------------------------
@@ -118,10 +121,12 @@ class GraphRetriever:
         """
         client = self._client()
         if client is None:
+            log.warning("GraphRetriever — Neo4j unavailable, returning empty context")
             return GraphContext()
 
         disease    = detection.get("disease_name", "")
         plant_type = detection.get("plant_type",   "")
+        log.info("GraphRetriever — querying for disease=%r plant=%r", disease, plant_type)
 
         ctx = GraphContext(disease_name=disease, plant_type=plant_type)
         try:
@@ -132,7 +137,20 @@ class GraphRetriever:
             ctx.detection_history_summary = self._detection_history(client, disease)
             ctx.community_summary         = self._community_summary(client, disease)
         except Exception as exc:
-            print(f"[GraphRetriever] Query error (returning partial context): {exc}")
+            log.error("[GraphRetriever] Query error (returning partial context): %s", exc)
+
+        log.info(
+            "GraphRetriever — result: pathogens=%s treatments=%s symptoms=%s "
+            "related=%s history=%r community=%r",
+            ctx.pathogens,
+            ctx.treatments,
+            ctx.symptoms,
+            ctx.related_diseases,
+            ctx.detection_history_summary or "(none)",
+            ctx.community_summary[:80] + "…" if len(ctx.community_summary) > 80 else ctx.community_summary or "(none)",
+        )
+        if ctx.is_empty():
+            log.warning("GraphRetriever — no graph data found for %r (disease not indexed yet)", disease)
 
         return ctx
 
@@ -142,7 +160,8 @@ class GraphRetriever:
         try:
             c = self._neo4j or Neo4jClient.get_instance()
             return c if c.is_available() else None
-        except Exception:
+        except Exception as exc:
+            log.error("GraphRetriever — failed to get Neo4j client: %s", exc)
             return None
 
     # ── private: Cypher queries ───────────────────────────────────────────

@@ -90,7 +90,7 @@ Follow these four steps exactly.
 For each entity extract:
   - "type"        : one of the six types above (exact spelling)
   - "name"        : proper-case name as it appears in text
-  - "description" : one sentence describing this entity from the text
+  - "description" : a brief phrase of YOUR OWN WORDS (max 12 words, no quoting)
 
 [Step 2] From the entities in Step 1, identify all explicitly stated
   (source → target) relationships. Use ONLY these relation types:
@@ -107,14 +107,15 @@ Rules:
   - Both ends of every relation must appear in the entities list.
   - If no entities found, return empty lists.
 
-[Step 3] Return ONE JSON object with this exact schema:
+[Step 3] Return ONE JSON object using EXACTLY this structure.
+Example format (do not copy these values — extract from TEXT):
 {{
   "entities": [
-    {{"type": "Disease",   "name": "Late Blight",              "description": "A destructive oomycete disease affecting potato and tomato."}},
-    {{"type": "Pathogen",  "name": "Phytophthora infestans",   "description": "Water mold pathogen that causes late blight."}},
-    {{"type": "Treatment", "name": "Metalaxyl",                "description": "A systemic fungicide used to control late blight."}},
-    {{"type": "Crop",      "name": "Potato",                   "description": "Host crop susceptible to late blight."}},
-    {{"type": "Symptom",   "name": "dark water-soaked lesions","description": "Early symptom visible on leaves and stems."}}
+    {{"type": "Disease",   "name": "Late Blight",              "description": "destructive disease of potato and tomato"}},
+    {{"type": "Pathogen",  "name": "Phytophthora infestans",   "description": "oomycete causing late blight"}},
+    {{"type": "Treatment", "name": "Metalaxyl",                "description": "systemic fungicide for late blight"}},
+    {{"type": "Crop",      "name": "Potato",                   "description": "host crop for late blight"}},
+    {{"type": "Symptom",   "name": "dark water-soaked lesions","description": "early lesion symptom on leaves"}}
   ],
   "relations": [
     {{"from_type":"Disease","from":"Late Blight","type":"CAUSED_BY",   "to_type":"Pathogen", "to":"Phytophthora infestans"}},
@@ -124,7 +125,7 @@ Rules:
   ]
 }}
 
-[Step 4] Output the JSON above and nothing else.
+[Step 4] Output your JSON result and nothing else.
 
 TEXT:
 {text}"""
@@ -216,6 +217,7 @@ class EntityExtractor:
             raw = self._llm.generate(
                 messages=[{"role": "user", "content": prompt}],
                 system_prompt=_SYSTEM,
+                max_tokens=4096,
             )
             return _parse_response(raw)
         except Exception as exc:
@@ -277,7 +279,9 @@ def _parse_response(raw: str) -> Tuple[List[Dict], List[Dict]]:
     clean = re.sub(r"```(?:json)?\s*|\s*```", "", raw).strip()
     try:
         data = json.loads(clean)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as exc:
+        print(f"\n[EntityExtractor] JSON parse error ({exc}). "
+              f"Response tail: …{clean[-120:]!r}")
         return [], []
 
     entities = [
@@ -308,8 +312,8 @@ def _load_cache() -> Dict[str, bool]:
         try:
             with open(_CACHE_FILE, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[EntityExtractor] Failed to load cache from {_CACHE_FILE}: {exc} — starting fresh.")
     return {}
 
 
@@ -317,5 +321,5 @@ def _save_cache(cache: Dict[str, bool]) -> None:
     try:
         with open(_CACHE_FILE, "w", encoding="utf-8") as f:
             json.dump(cache, f)
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[EntityExtractor] Failed to save cache to {_CACHE_FILE}: {exc}")

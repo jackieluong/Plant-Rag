@@ -17,13 +17,16 @@ Usage:
     client.execute_write("MERGE (:Crop {name: $n})", {"n": "Tomato"})
 """
 
+import logging
 import threading
 from typing import Any, Dict, List, Optional
 
-from neo4j import GraphDatabase, Driver
+from neo4j import GraphDatabase, Driver, NotificationDisabledClassification
 from neo4j.exceptions import ServiceUnavailable
 
 from config import NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD
+
+log = logging.getLogger("rag_api.neo4j")
 
 
 class Neo4jClient:
@@ -34,6 +37,10 @@ class Neo4jClient:
         self._driver: Driver = GraphDatabase.driver(
             NEO4J_URI,
             auth=(NEO4J_USER, NEO4J_PASSWORD),
+            # Suppress UNRECOGNIZED property-name warnings — these fire when a
+            # property (e.g. `descriptions`) doesn't exist on any node yet.
+            # They are harmless: coalesce() handles missing properties correctly.
+            notifications_disabled_categories=[NotificationDisabledClassification.UNRECOGNIZED],
         )
 
     # ── singleton factory ────────────────────────────────────────────────
@@ -64,9 +71,12 @@ class Neo4jClient:
         database: str                       = "neo4j",
     ) -> List[Dict[str, Any]]:
         """Run a read Cypher query; return results as a list of plain dicts."""
+        log.debug("Cypher READ  params=%s\n%s", params, query.strip())
         with self._driver.session(database=database) as session:
             result = session.run(query, params or {})
-            return [record.data() for record in result]
+            rows = [record.data() for record in result]
+        log.debug("Cypher READ  → %d row(s): %s", len(rows), rows)
+        return rows
 
     def execute_write(
         self,
@@ -75,8 +85,10 @@ class Neo4jClient:
         database: str                       = "neo4j",
     ) -> None:
         """Run a write Cypher query (no return value needed)."""
+        log.debug("Cypher WRITE params=%s\n%s", params, query.strip())
         with self._driver.session(database=database) as session:
             session.run(query, params or {})
+        log.debug("Cypher WRITE → done")
 
     # ── health check ─────────────────────────────────────────────────────
 
@@ -85,7 +97,11 @@ class Neo4jClient:
         try:
             self._driver.verify_connectivity()
             return True
-        except (ServiceUnavailable, Exception):
+        except ServiceUnavailable as exc:
+            print(f"[Neo4jClient] Neo4j unreachable (ServiceUnavailable): {exc}")
+            return False
+        except Exception as exc:
+            print(f"[Neo4jClient] Unexpected error during connectivity check: {exc}")
             return False
 
     # ── lifecycle ────────────────────────────────────────────────────────

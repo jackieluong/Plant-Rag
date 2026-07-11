@@ -3,7 +3,10 @@
     "allow": [
       "WebSearch",
       "Bash(conda run *)",
-      "WebFetch(domain:www.frontiersin.org)"
+      "WebFetch(domain:www.frontiersin.org)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(f'{len\\(d\\)} chunks cached'\\)\")",
+      "Bash(docker compose up *)",
+      "Bash(docker compose *)"
     ]
   }
 }

@@ -97,6 +97,8 @@ python main.py --demo
 - **Always** keep `CHROMA_USE_SERVER=false` fallback working for offline use.
 - The system prompt in `chatbot/prompt_builder.py` instructs the LLM to reply in the user's language — do not remove this instruction.
 - `data/README.md` explains the knowledge base folder layout — keep it in sync if folders change.
+- **Never** silence exceptions with a bare `except: pass`. Every `except` block must log the error with `print(f"[ClassName] <context>: {exc}")` before returning a fallback. This applies to all files — especially cache I/O, LLM calls, and Neo4j queries.
+- `BaseLLM.generate()` accepts an optional `max_tokens` override — use it for extraction tasks that need large outputs (e.g. `EntityExtractor` passes `max_tokens=4096`).
 
 ---
 

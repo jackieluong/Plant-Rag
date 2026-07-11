@@ -39,12 +39,21 @@ _LOADERS = {
 }
 
 
+# Files that exist in data/ for documentation purposes, not as knowledge sources.
+# They are excluded from loading, chunking, embedding, and entity extraction.
+_SKIP_FILENAMES = {
+    "README.md",
+    "README.txt",
+    "plant_diseases.txt",   # index/list file, not a knowledge article
+}
+
+
 def load_documents(data_dir: str) -> List[Dict[str, str]]:
     """
-    Walk *data_dir* and load every supported file.
+    Walk *data_dir* and load every supported knowledge file.
 
     Returns a list of document dicts (see module docstring).
-    Skips files that cannot be read and prints a warning.
+    Skips documentation/meta files (README, etc.) and files that cannot be read.
     """
     documents: List[Dict[str, str]] = []
     data_path = Path(data_dir)
@@ -56,6 +65,9 @@ def load_documents(data_dir: str) -> List[Dict[str, str]]:
     for file_path in sorted(data_path.rglob("*")):
         if not file_path.is_file():
             continue
+
+        if file_path.name in _SKIP_FILENAMES:
+            continue  # documentation file, not a knowledge source
 
         ext = file_path.suffix.lower()
         loader = _LOADERS.get(ext)

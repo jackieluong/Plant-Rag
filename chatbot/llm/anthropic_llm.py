@@ -7,7 +7,7 @@ SDK:  anthropic >= 0.28
 API:  messages.create()  — system is a top-level parameter, separate from messages.
 """
 
-from typing import List, Dict
+from typing import List, Dict, Optional
 import anthropic
 
 from chatbot.llm.base import BaseLLM
@@ -33,12 +33,13 @@ class AnthropicLLM(BaseLLM):
         self,
         messages: List[Dict[str, str]],
         system_prompt: str = "",
+        max_tokens: Optional[int] = None,
     ) -> str:
         # Anthropic accepts `system` as a dedicated top-level parameter.
         # The messages list must contain only "user" and "assistant" roles.
         response = self._client.messages.create(
             model=self._model,
-            max_tokens=MAX_TOKENS,
+            max_tokens=max_tokens or MAX_TOKENS,
             temperature=TEMPERATURE,
             system=system_prompt,
             messages=messages,

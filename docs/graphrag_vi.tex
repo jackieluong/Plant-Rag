@@ -1,0 +1,330 @@
+\section{RAG}
+Kiến trúc GraphRAG được đề xuất cho hệ thống hỏi đáp và hỗ trợ chẩn đoán bệnh cây trồng. Mục tiêu của GraphRAG là mở rộng khả năng của hệ thống Retrieval-Augmented Generation (RAG) truyền thống bằng cách tích hợp đồ thị tri thức (Knowledge Graph) và cơ chế truy vấn theo quan hệ giữa các thực thể.
+
+Khác với phương pháp RAG chỉ dựa trên độ tương đồng ngữ nghĩa giữa các đoạn văn bản, GraphRAG cho phép hệ thống thực hiện suy luận trên các mối quan hệ giữa cây trồng, bệnh, tác nhân gây bệnh, triệu chứng, thuốc điều trị và lịch sử phát hiện bệnh.
+
+\subsection{Hạn chế của các phương pháp truyền thống}
+
+\subsubsection{Hạn chế của mô hình LLM thuần túy}
+
+Các mô hình ngôn ngữ lớn (LLM) có khả năng sinh văn bản tốt nhưng tồn tại nhiều hạn chế khi áp dụng cho bài toán nông nghiệp chuyên biệt:
+
+\begin{itemize}
+    \item Không có kiến thức cập nhật theo thời gian thực
+    \item Dễ sinh thông tin sai lệch (hallucination)
+    \item Không thể truy vết nguồn thông tin
+    \item Không khai thác được dữ liệu lịch sử phát hiện bệnh
+    \item Khó thực hiện các truy vấn phân tích phức tạp
+\end{itemize}
+
+Ví dụ, khi người dùng hỏi:
+
+\begin{quote}
+``Những bệnh nào trên cây cà chua sử dụng cùng một loại thuốc điều trị?''
+\end{quote}
+
+LLM thuần túy có thể tạo ra câu trả lời không chính xác hoặc không nhất quán do không có cấu trúc dữ liệu biểu diễn quan hệ giữa các thực thể.
+
+\subsubsection{Hạn chế của RAG truyền thống}
+
+Hệ thống RAG truyền thống hoạt động theo pipeline:
+
+\[
+Query \rightarrow Embedding \rightarrow Vector\ Search \rightarrow Top\text{-}k\ Chunks \rightarrow LLM
+\]
+
+Phương pháp này truy xuất các đoạn văn bản dựa trên cosine similarity giữa embedding của câu hỏi và embedding của các chunk văn bản.
+
+Mặc dù cải thiện đáng kể so với LLM thuần túy, Dense-vector RAG vẫn tồn tại các hạn chế:
+
+\begin{itemize}
+    \item Chỉ tìm được văn bản ``giống ngữ nghĩa''
+    \item Không hiểu được cấu trúc quan hệ giữa các thực thể
+    \item Không hỗ trợ truy vấn nhiều bước (multi-hop reasoning)
+    \item Khó tổng hợp thông tin từ nhiều nguồn liên quan
+    \item Không tận dụng được dữ liệu lịch sử dưới dạng quan hệ
+\end{itemize}
+
+Ví dụ, hệ thống vector RAG khó trả lời các câu hỏi như:
+
+\begin{itemize}
+    \item ``Những bệnh nào trên lúa có cùng tác nhân gây bệnh?''
+    \item ``Thuốc nào được sử dụng nhiều nhất cho các ca bệnh nặng?''
+    \item ``Các bệnh nào thường xuất hiện vào mùa mưa?''
+\end{itemize}
+
+Nguyên nhân là do các thông tin này yêu cầu suy luận trên quan hệ giữa nhiều thực thể thay vì chỉ tìm kiếm đoạn văn bản tương đồng.
+
+\subsection{GraphRAG}
+
+Để giải quyết các hạn chế của phương pháp RAG truyền thống, hệ thống đề xuất sử dụng GraphRAG — mô hình kết hợp giữa:
+
+\begin{itemize}
+    \item Retrieval-Augmented Generation
+    \item Knowledge Graph
+    \item Graph-based Retrieval
+    \item Community-aware Summarization
+\end{itemize}
+
+GraphRAG cho phép hệ thống:
+
+\begin{itemize}
+    \item Truy vấn dựa trên quan hệ giữa các thực thể
+    \item Thực hiện suy luận nhiều bước (multi-hop reasoning)
+    \item Kết hợp dữ liệu văn bản và dữ liệu lịch sử phát hiện bệnh
+    \item Hỗ trợ các câu hỏi phân tích tổng hợp
+    \item Tăng khả năng giải thích và truy vết thông tin
+\end{itemize}
+
+Ví dụ, với GraphRAG, hệ thống có thể truy vấn:
+
+\[
+Disease \rightarrow Treatment \rightarrow DetectionEvent
+\]
+
+để trả lời câu hỏi:
+
+\begin{quote}
+``Loại thuốc nào được sử dụng phổ biến nhất cho các ca bệnh đạo ôn nghiêm trọng?''
+\end{quote}
+
+Điều này rất khó thực hiện bằng Dense-vector RAG thông thường.
+
+\subsection{Kiến trúc tổng thể của GraphRAG}
+
+GraphRAG được chia thành hai giai đoạn chính:
+
+\begin{enumerate}
+    \item Pipeline xây dựng chỉ mục offline
+    \item Pipeline truy vấn và suy luận runtime
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{087-ThienThuanTien/images/chap4/graph_rag_pipeline.png}
+    \vspace{0.3cm}
+    \caption{Pipeline tổng quát của hệ thống GraphRAG}
+    \label{fig:crop_graphrag_metrics}
+\end{figure}
+
+
+\subsection{Mô hình đồ thị tri thức}
+
+Hệ thống xây dựng đồ thị tri thức gồm nhiều loại node và edge khác nhau để biểu diễn tri thức nông nghiệp.
+
+\subsubsection{Các loại node}
+
+Các node chính bao gồm:
+
+\begin{itemize}
+    \item \textbf{Crop}: cây trồng
+    \item \textbf{Disease}: bệnh cây
+    \item \textbf{Pathogen}: tác nhân gây bệnh
+    \item \textbf{Symptom}: triệu chứng
+    \item \textbf{Treatment}: thuốc hoặc biện pháp điều trị
+    \item \textbf{DetectionEvent}: lịch sử phát hiện bệnh
+\end{itemize}
+
+\subsubsection{Các loại quan hệ}
+
+Các quan hệ trong đồ thị gồm:
+
+\begin{itemize}
+    \item \texttt{has\_disease}
+    \item \texttt{caused\_by}
+    \item \texttt{has\_symptom}
+    \item \texttt{treated\_by}
+    \item \texttt{observed\_in}
+    \item \texttt{applied\_to}
+\end{itemize}
+
+Ví dụ:
+
+\[
+Rice \rightarrow has\_disease \rightarrow RiceBlast
+\]
+
+\[
+RiceBlast \rightarrow caused\_by \rightarrow MagnaportheOryzae
+\]
+
+\subsection{Pipeline xây dựng đồ thị tri thức}
+
+\subsubsection{Text Chunking}
+
+Các tài liệu nông nghiệp được chia thành các đoạn nhỏ để phù hợp với context window của mô hình ngôn ngữ lớn.
+
+Số lượng chunk được tính gần đúng theo công thức:
+
+:contentReference[oaicite:0]{index=0}
+
+Trong đó:
+
+\begin{itemize}
+    \item $L$ là độ dài văn bản
+    \item $S$ là kích thước chunk
+    \item $overlap$ là phần chồng lắp giữa các chunk
+\end{itemize}
+
+Hệ thống hiện sử dụng:
+
+\begin{itemize}
+    \item Chunk size: 500 ký tự
+    \item Overlap: 50 ký tự
+\end{itemize}
+
+\subsubsection{Trích xuất thực thể và quan hệ}
+
+Mỗi chunk văn bản được đưa vào LLM để trích xuất:
+
+\begin{itemize}
+    \item Thực thể
+    \item Loại thực thể
+    \item Mô tả thực thể
+    \item Quan hệ giữa các thực thể
+\end{itemize}
+
+Kết quả được biểu diễn dưới dạng triple:
+
+\[
+(head,\ relation,\ tail)
+\]
+
+Ví dụ:
+
+\[
+(RiceBlast,\ caused\_by,\ MagnaportheOryzae)
+\]
+
+Các node và edge được lưu vào Neo4j bằng lệnh \texttt{MERGE} để tránh trùng lặp.
+
+\subsubsection{Element Summarization}
+
+Một thực thể có thể xuất hiện ở nhiều chunk khác nhau với nhiều mô tả phân mảnh.
+
+Ví dụ:
+
+\begin{itemize}
+    \item ``gây đốm xám trên lá''
+    \item ``phát triển mạnh trong môi trường ẩm''
+    \item ``là bệnh nấm trên lúa''
+\end{itemize}
+
+Hệ thống gom các mô tả này và sử dụng LLM để tạo summary thống nhất cho thực thể.
+
+\subsubsection{Community Detection}
+
+Sau khi xây dựng đồ thị, hệ thống áp dụng thuật toán phát hiện cộng đồng (community detection) để nhóm các node có liên kết chặt chẽ.
+
+Hiện tại hệ thống sử dụng Louvain, và trong tương lai sẽ chuyển sang Leiden.
+
+Community detection tối ưu hóa modularity:
+
+:contentReference[oaicite:1]{index=1}
+
+Giá trị modularity càng cao thì cấu trúc cộng đồng càng có ý nghĩa.
+
+\subsubsection{Community Summarization}
+
+Mỗi community được LLM sinh một đoạn mô tả ngắn.
+
+Ví dụ:
+
+\begin{quote}
+``Nhóm này bao gồm các bệnh nấm trên lúa thường xuất hiện trong môi trường độ ẩm cao và được điều trị bằng thuốc tricyclazole.''
+\end{quote}
+
+Các summary này giúp hệ thống trả lời các câu hỏi phân tích tổng hợp hiệu quả hơn.
+
+\subsection{Tích hợp Detection History Database}
+
+Một điểm mở rộng quan trọng của hệ thống là tích hợp dữ liệu lịch sử phát hiện bệnh từ module Computer Vision.
+
+Mỗi lần phát hiện bệnh sẽ tạo một node \texttt{DetectionEvent} chứa:
+
+\begin{itemize}
+    \item loại cây
+    \item tên bệnh
+    \item confidence
+    \item severity
+    \item timestamp
+    \item phản hồi người dùng
+\end{itemize}
+
+Các DetectionEvent được liên kết với Disease node thông qua edge:
+
+\[
+DetectionEvent \rightarrow observed\_in \rightarrow Disease
+\]
+
+Việc tích hợp này cho phép hệ thống:
+
+\begin{itemize}
+    \item Thống kê tần suất xuất hiện bệnh
+    \item Phân tích theo mùa vụ
+    \item Theo dõi hiệu quả thuốc điều trị
+    \item Thu thập dữ liệu retrain cho mô hình CV
+\end{itemize}
+
+\subsection{Pipeline truy vấn runtime}
+
+\subsubsection{Anchor Node Selection}
+
+Câu hỏi của người dùng được embedding thành vector:
+
+\[
+q = Encoder(question)
+\]
+
+Sau đó tính cosine similarity với embedding của các entity:
+
+:contentReference[oaicite:2]{index=2}
+
+Entity có similarity cao nhất sẽ được chọn làm anchor node.
+
+\subsubsection{Subgraph Extraction}
+
+Từ anchor node, hệ thống truy vấn các node liên quan trong phạm vi 1-hop hoặc 2-hop.
+
+Ví dụ:
+
+\[
+Disease \rightarrow Treatment
+\]
+
+\[
+Disease \rightarrow Symptom
+\]
+
+\[
+Disease \rightarrow DetectionEvent
+\]
+
+Subgraph này cung cấp context có cấu trúc cho LLM.
+
+\subsubsection{Hybrid Retrieval}
+
+Context cuối cùng bao gồm:
+
+\begin{itemize}
+    \item Subgraph facts
+    \item Community summaries
+    \item Dense-vector chunks
+\end{itemize}
+
+Sự kết hợp này giúp hệ thống vừa có khả năng suy luận quan hệ vừa giữ được khả năng truy xuất ngữ nghĩa mạnh của vector RAG.
+
+\subsection{Ưu điểm của GraphRAG}
+
+So với Dense-vector RAG truyền thống, GraphRAG có các ưu điểm:
+
+\begin{itemize}
+    \item Hỗ trợ suy luận đa bước
+    \item Khai thác quan hệ giữa các thực thể
+    \item Hỗ trợ truy vấn phân tích tổng hợp
+    \item Tăng khả năng giải thích kết quả
+    \item Tích hợp dữ liệu lịch sử thực tế
+    \item Cải thiện độ chính xác của câu trả lời
+\end{itemize}
+
+Việc kết hợp đồ thị tri thức với Retrieval-Augmented Generation giúp hệ thống hỏi đáp bệnh cây trồng trở nên mạnh mẽ hơn, đặc biệt đối với các bài toán yêu cầu suy luận quan hệ và phân tích dữ liệu lịch sử.
